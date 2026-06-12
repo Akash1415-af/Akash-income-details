@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finora Personal Finance</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">F</div>
+        <div>
+          <strong>Finora</strong>
+          <span>Personal finance</span>
+        </div>
+      </div>
+      <nav class="nav-list" aria-label="Primary">
+        <button class="nav-item active" data-section="dashboard">Dashboard</button>
+        <button class="nav-item" data-section="income">Income</button>
+        <button class="nav-item" data-section="expenses">Expenses</button>
+        <button class="nav-item" data-section="loans">Loans</button>
+        <button class="nav-item" data-section="lent">Money Lent</button>
+        <button class="nav-item" data-section="budgets">Budgets</button>
+        <button class="nav-item" data-section="goals">Goals</button>
+        <button class="nav-item" data-section="reminders">Reminders <span id="navReminderBadge" class="badge hidden">0</span></button>
+        <button class="nav-item" data-section="exports">Export & Backup</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" aria-label="Open menu">☰</button>
+        <div>
+          <p class="eyebrow">Today</p>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <span>Search</span>
+            <input id="globalSearch" type="search" placeholder="Name, category, date">
+          </label>
+          <label class="select-wrap">
+            <span>Month</span>
+            <select id="monthFilter"></select>
+          </label>
+          <label class="select-wrap">
+            <span>Year</span>
+            <select id="yearFilter"></select>
+          </label>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">Dark</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="view active-view">
+        <div class="hero-panel">
+          <div>
+            <p class="eyebrow">Financial overview</p>
+            <h2>Clear cash flow, upcoming dues, and saving momentum.</h2>
+          </div>
+          <div id="dashboardBadges" class="dashboard-badges" aria-live="polite"></div>
+          <div class="quick-actions">
+            <button class="primary-button" data-action="quick-income">Add income</button>
+            <button class="secondary-button" data-action="quick-expense">Add expense</button>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card income-card"><span>Total income</span><strong id="metricIncome">₹0</strong><small>This period</small></article>
+          <article class="metric-card expense-card"><span>Total expenses</span><strong id="metricExpenses">₹0</strong><small>This period</small></article>
+          <article class="metric-card balance-card"><span>Remaining balance</span><strong id="metricBalance">₹0</strong><small>Income minus expenses</small></article>
+          <article class="metric-card loan-card"><span>Active loans</span><strong id="metricLoans">0</strong><small>Pending items</small></article>
+          <article class="metric-card lent-card"><span>Money given</span><strong id="metricLent">₹0</strong><small>Outstanding</small></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel wide">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Monthly summary</p><h3>Income vs expenses</h3></div>
+            </div>
+            <canvas id="cashFlowChart" height="120"></canvas>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Spending</p><h3>Category mix</h3></div></div>
+            <canvas id="expensePieChart" height="190"></canvas>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Progress</p><h3>Savings trend</h3></div></div>
+            <canvas id="savingsChart" height="190"></canvas>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Reports</p><h3>Expense snapshots</h3></div></div>
+            <div id="expenseReports" class="report-stack"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Next up</p><h3>Upcoming payments</h3></div></div>
+            <div id="upcomingPayments" class="compact-list"></div>
+          </section>
+          <section class="panel wide">
+            <div class="panel-heading"><div><p class="eyebrow">Activity</p><h3>Recent transactions</h3></div></div>
+            <div class="table-scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Notes</th></tr></thead><tbody id="recentTransactions"></tbody></table></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="income" class="view">
+        <div class="section-heading"><div><p class="eyebrow">Income management</p><h2>Income history</h2></div><button class="primary-button" data-add="income">Add income</button></div>
+        <div class="table-scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="incomeTable"></tbody></table></div>
+      </section>
+
+      <section id="expenses" class="view">
+        <div class="section-heading"><div><p class="eyebrow">Expense management</p><h2>Expense history</h2></div><button class="primary-button" data-add="expense">Add expense</button></div>
+        <div class="table-scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="expenseTable"></tbody></table></div>
+      </section>
+
+      <section id="loans" class="view">
+        <div class="section-heading"><div><p class="eyebrow">Loan management</p><h2>Loans and repayments</h2></div><button class="primary-button" data-add="loan">Add loan</button></div>
+        <div class="report-grid" id="loanSummary"></div>
+        <div class="table-scroll"><table><thead><tr><th>Name</th><th>Amount</th><th>Interest</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead><tbody id="loanTable"></tbody></table></div>
+      </section>
+
+      <section id="lent" class="view">
+        <div class="section-heading"><div><p class="eyebrow">Money lent tracking</p><h2>People who owe you</h2></div><button class="primary-button" data-add="lent">Add lent money</button></div>
+        <div class="table-scroll"><table><thead><tr><th>Person</th><th>Mobile</th><th>Amount</th><th>Given</th><th>Expected</th><th>Status</th><th>Actions</th></tr></thead><tbody id="lentTable"></tbody></table></div>
+      </section>
+
+      <section id="budgets" class="view">
+        <div class="section-heading"><div><p class="eyebrow">Budget planner</p><h2>Monthly category limits</h2></div><button class="primary-button" data-add="budget">Set budget</button></div>
+        <div id="budgetCards" class="card-grid"></div>
+      </section>
+
+      <section id="goals" class="view">
+        <div class="section-heading"><div><p class="eyebrow">Savings goals</p><h2>Goal tracker</h2></div><button class="primary-button" data-add="goal">Add goal</button></div>
+        <div id="goalCards" class="card-grid"></div>
+      </section>
+
+      <section id="reminders" class="view">
+        <div class="section-heading"><div><p class="eyebrow">Reminder system</p><h2>Due dates and bills</h2></div><button class="secondary-button" id="markAllSeen">Mark all seen</button></div>
+        <div id="reminderList" class="reminder-list"></div>
+      </section>
+
+      <section id="exports" class="view">
+        <div class="section-heading"><div><p class="eyebrow">Portability</p><h2>Export, backup, and restore</h2></div></div>
+        <div class="tools-grid">
+          <button class="tool-card" data-export="income">Export income CSV</button>
+          <button class="tool-card" data-export="expenses">Export expenses CSV</button>
+          <button class="tool-card" data-export="loans">Export loans CSV</button>
+          <button class="tool-card" data-export="lent">Export money lent CSV</button>
+          <button class="tool-card" data-export="all">Export all CSV</button>
+          <button class="tool-card" id="exportPdf">Download PDF report</button>
+          <button class="tool-card" id="backupJson">Download JSON backup</button>
+          <label class="tool-card restore-card">Restore JSON backup<input id="restoreJson" type="file" accept="application/json"></label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="entryModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add item</h2>
+        <button class="icon-button" id="closeModal" aria-label="Close">×</button>
+      </div>
+      <form id="entryForm" class="entry-form" novalidate></form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
